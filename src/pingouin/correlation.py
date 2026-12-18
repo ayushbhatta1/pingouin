@@ -651,7 +651,11 @@ def corr(x, y, alternative="two-sided", method="pearson", **kwargs):
     r = np.clip(r, -1, 1)
 
     # Compute the parametric 95% confidence interval and power
-    if abs(r) == 1:
+    if abs(r) == 1 and alternative != "two-sided" and (r > 0) != (alternative == "greater"):
+        # Perfect correlation in the opposite direction of the one-sided alternative
+        ci = [-1, 1]
+        pr = 0
+    elif abs(r) == 1:
         ci = [r, r]
         pr = 1
     else:

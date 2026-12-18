@@ -151,6 +151,12 @@ def test_corr():
     assert corr(x, x, alternative="less").at["pearson", "p_val"] == 1
     assert corr(x, -x, alternative="greater").at["pearson", "p_val"] == 1
     assert corr(x, x, alternative="greater").at["pearson", "p_val"] == 0
+    # ... has power 0 and an uninformative CI (GH-586)
+    for y, alt in [(x, "less"), (-x, "greater")]:
+        stats = corr(x, y, alternative=alt)
+        assert stats.at["pearson", "power"] == 0
+        assert np.array_equal(stats.at["pearson", "CI95"], [-1, 1])
+    assert corr(x, -x, alternative="less").at["pearson", "power"] == 1
 
     # One-sided Kendall p-values use the Kendall null distribution, not a t-approximation
     rng = np.random.default_rng(0)
